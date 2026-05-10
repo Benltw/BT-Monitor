@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BT-Monitor — Social Media Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --petrol-dark: #001f27;
+    --petrol-mid: #005973;
+    --petrol-light: #e3f2f6;
+    --petrol-hover: #007a99;
+    --bg-warm: #faf9f5;
+    --bg-white: #ffffff;
+    --gold: #ffa600;
+    --gold-light: #fff3e0;
+    --text-primary: #001f27;
+    --text-secondary: #4a5c64;
+    --text-muted: #7a8d95;
+    --border: #dce8ec;
+    --border-light: #eef4f6;
+
+    /* Fraktionsfarben */
+    --cdu: #005973;
+    --spd: #c0392b;
+    --gruene: #1a8a42;
+    --fdp: #d4a017;
+    --afd: #0088cc;
+    --bsw: #8b2252;
+    --linke: #be2d6a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-warm);
+    color: var(--text-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--petrol-dark);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .header-logo {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .header-logo span { color: var(--gold); }
+  .header-divider {
+    width: 1px; height: 24px;
+    background: rgba(255,255,255,0.2);
+  }
+  .header-subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 400;
+  }
+  .header-date {
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+    font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .header-date input[type="date"] {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* ── Stats Bar ── */
+  .stats-bar {
+    background: var(--bg-white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    gap: 40px;
+  }
+  .stat-item { display: flex; flex-direction: column; }
+  .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--petrol-dark);
+    letter-spacing: -0.02em;
+  }
+  .stat-value.highlight { color: var(--gold); }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Main Layout ── */
+  .main { padding: 24px 40px; }
+
+  /* ── Platform Tabs ── */
+  .platform-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .platform-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-white);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-family: 'Inter', sans-serif;
+  }
+  .platform-tab:hover {
+    border-color: var(--petrol-mid);
+    color: var(--petrol-mid);
+  }
+  .platform-tab.active {
+    background: var(--petrol-dark);
+    color: #fff;
+    border-color: var(--petrol-dark);
+  }
+  .platform-tab .icon { font-size: 16px; }
+  .platform-tab .count {
+    font-size: 11px;
+    background: rgba(0,0,0,0.08);
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .platform-tab.active .count {
+    background: rgba(255,255,255,0.2);
+  }
+  .platform-tab-all { }
+
+  /* ── Filters Row ── */
+  .filters-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .filters-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-right: 4px;
+  }
+  .fraktion-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-white);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .fraktion-btn:hover { border-color: var(--petrol-mid); }
+  .fraktion-btn.active {
+    border-color: var(--color, var(--petrol-mid));
+    background: var(--bg, var(--petrol-light));
+    color: var(--color, var(--petrol-mid));
+    font-weight: 600;
+  }
+  .fraktion-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* ── Relevanz Toggle ── */
+  .relevanz-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-switch {
+    width: 40px; height: 22px;
+    border-radius: 11px;
+    background: var(--border);
+    position: relative;
+    transition: background 0.2s;
+  }
+  .toggle-switch.on { background: var(--gold); }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    top: 2px; left: 2px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .toggle-switch.on::after { transform: translateX(18px); }
+
+  /* ── Search ── */
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-input {
+    padding: 8px 12px 8px 34px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    width: 220px;
+    background: var(--bg-white);
+    color: var(--text-primary);
+    transition: border-color 0.15s;
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--petrol-mid);
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    color: var(--text-muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  /* ── Table ── */
+  .table-container {
+    background: var(--bg-white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead {
+    background: var(--petrol-dark);
+    color: #fff;
+  }
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.1s;
+  }
+  thead th:hover { background: #00303d; }
+  thead th .sort-arrow {
+    margin-left: 4px;
+    opacity: 0.4;
+    font-size: 10px;
+  }
+  thead th.sorted .sort-arrow { opacity: 1; color: var(--gold); }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: #f5fafb; }
+  tbody tr.relevant {
+    border-left: 3px solid var(--gold);
+  }
+  tbody tr.relevant td:first-child { padding-left: 13px; }
+
+  tbody td {
+    padding: 12px 16px;
+    vertical-align: middle;
+  }
+
+  /* MdB Cell */
+  .mdb-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mdb-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--petrol-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--petrol-mid);
+    flex-shrink: 0;
+  }
+  .mdb-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .mdb-handle {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* Fraktion Badge */
+  .fraktion-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  /* Platform Icon in table */
+  .platform-icon-cell {
+    font-size: 15px;
+    text-align: center;
+  }
+
+  /* Post Type */
+  .post-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--border-light);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    display: inline-block;
+  }
+
+  /* Post Preview */
+  .post-preview {
+    max-width: 320px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Metrics */
+  .metric {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    text-align: right;
+    font-size: 13px;
+  }
+
+  /* Relevanz Indicator */
+  .relevanz-cell {
+    text-align: center;
+  }
+  .relevanz-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .relevanz-high { background: var(--gold); box-shadow: 0 0 0 3px var(--gold-light); }
+  .relevanz-medium { background: #f0c960; }
+  .relevanz-low { background: var(--border); }
+
+  /* Link */
+  .link-cell a {
+    color: var(--petrol-mid);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    transition: color 0.1s;
+  }
+  .link-cell a:hover { color: var(--petrol-hover); }
+
+  /* ── Expanded Row ── */
+  .expanded-row td {
+    padding: 0;
+    background: var(--bg-warm);
+  }
+  .expanded-content {
+    padding: 20px 24px;
+    display: flex;
+    gap: 24px;
+  }
+  .expanded-text {
+    flex: 1;
+  }
+  .expanded-text h4 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--petrol-dark);
+  }
+  .expanded-text p {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .tags-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .tag-topic { background: var(--petrol-light); color: var(--petrol-mid); }
+  .tag-sentiment-neg { background: #fde8e8; color: #a12828; }
+  .tag-sentiment-pos { background: #e6f5ec; color: #1a7a3a; }
+  .tag-sentiment-neutral { background: #f0f0ee; color: #666; }
+  .tag-gold { background: var(--gold-light); color: #b37400; }
+
+  .expanded-analysis {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--bg-white);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 16px;
+  }
+  .analysis-item {
+    margin-bottom: 12px;
+  }
+  .analysis-item:last-child { margin-bottom: 0; }
+  .analysis-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .analysis-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .relevanz-bar-track {
+    height: 6px;
+    background: var(--border-light);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .relevanz-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--gold);
+  }
+
+  /* ── Pagination ── */
+  .table-footer {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-light);
+    background: var(--bg-white);
+  }
+  .pagination {
+    display: flex;
+    gap: 4px;
+  }
+  .page-btn {
+    width: 32px; height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-white);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-family: 'Inter', sans-serif;
+    transition: all 0.1s;
+  }
+  .page-btn:hover { border-color: var(--petrol-mid); color: var(--petrol-mid); }
+  .page-btn.active {
+    background: var(--petrol-dark);
+    color: #fff;
+    border-color: var(--petrol-dark);
+  }
+
+  /* ── Charts Section ── */
+  .charts-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 24px;
+  }
+  .chart-card {
+    background: var(--bg-white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+  }
+  .chart-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--petrol-dark);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .chart-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  /* Heatmap / Volumen Grid */
+  .vol-grid {
+    display: grid;
+    gap: 0;
+    width: 100%;
+  }
+  .vol-header-row {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 4px;
+  }
+  .vol-header-cell {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 4px 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .vol-row {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 2px;
+    align-items: center;
+  }
+  .vol-fraktion-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+    padding-right: 8px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .vol-cell {
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    height: 32px;
+    min-width: 0;
+    transition: transform 0.1s;
+    cursor: default;
+  }
+  .vol-cell:hover { transform: scale(1.05); }
+  .vol-total {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Top Themen Horizontal Bars */
+  .themen-list { display: flex; flex-direction: column; gap: 8px; }
+  .thema-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 40px;
+    gap: 10px;
+    align-items: center;
+  }
+  .thema-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .thema-bar-track {
+    height: 22px;
+    background: var(--border-light);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .thema-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    min-width: 2px;
+  }
+  .thema-bar-fill.bar-cdu { background: var(--petrol-mid); }
+  .thema-bar-segment {
+    height: 100%;
+    display: inline-block;
+  }
+  .thema-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Legend */
+  .chart-legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 1200px) {
+    .header, .stats-bar, .main { padding-left: 24px; padding-right: 24px; }
+    .post-preview { max-width: 200px; }
+    .charts-section { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-logo">BT<span>—</span>Monitor</div>
+    <div class="header-divider"></div>
+    <div class="header-subtitle">Social-Media-Monitoring · 21. Deutscher Bundestag</div>
+  </div>
+  <div class="header-date">
+    <input type="date" id="dateSelect" value="2026-05-10">
+  </div>
+</header>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-value" id="statTotal">1.247</div>
+    <div class="stat-label">Posts gesamt</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value" id="statMdbs">412</div>
+    <div class="stat-label">Aktive MdBs</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value highlight" id="statRelevant">23</div>
+    <div class="stat-label">CDU/CSU-relevant</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value" id="statVideos">186</div>
+    <div class="stat-label">Videos transkribiert</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value" id="statEngagement">2,4M</div>
+    <div class="stat-label">Gesamt-Engagement</div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Platform Tabs -->
+  <div class="platform-tabs" id="platformTabs">
+    <button class="platform-tab active" data-platform="all">
+      <span class="icon">◎</span> Alle Plattformen <span class="count" id="countAll">1.247</span>
+    </button>
+    <button class="platform-tab" data-platform="instagram">
+      <span class="icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+      </span> Instagram <span class="count">342</span>
+    </button>
+    <button class="platform-tab" data-platform="tiktok">
+      <span class="icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.11V9a6.27 6.27 0 00-.79-.05A6.34 6.34 0 003.15 15.3a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V9.05a8.24 8.24 0 004.79 1.53V7.13a4.85 4.85 0 01-1.03-.44z"/></svg>
+      </span> TikTok <span class="count">278</span>
+    </button>
+    <button class="platform-tab" data-platform="x">
+      <span class="icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </span> X <span class="count">389</span>
+    </button>
+    <button class="platform-tab" data-platform="bluesky">
+      <span class="icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 7 3.5 10.5 3.5 13.5a4.5 4.5 0 004.5 4.5c1.5 0 2.7-.7 3.5-1.7a4.2 4.2 0 00.5 2.2c-.2 0-.5.05-.7.05A4.5 4.5 0 007 23a4.5 4.5 0 004.5-4.5v-.2c.2.1.3.2.5.2.2 0 .3-.1.5-.2v.2A4.5 4.5 0 0017 23a4.5 4.5 0 00-4.3-4.45c-.2 0-.5-.05-.7-.05a4.2 4.2 0 00.5-2.2c.8 1 2 1.7 3.5 1.7a4.5 4.5 0 004.5-4.5C20.5 10.5 17.5 7 12 2z"/></svg>
+      </span> Bluesky <span class="count">127</span>
+    </button>
+    <button class="platform-tab" data-platform="linkedin">
+      <span class="icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      </span> LinkedIn <span class="count">111</span>
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-row">
+    <div class="filters-left">
+      <span class="filter-label">Fraktion</span>
+      <button class="fraktion-btn active" data-fraktion="all">Alle</button>
+      <button class="fraktion-btn" data-fraktion="CDU/CSU" style="--color: var(--cdu); --bg: #e3f2f6;">
+        <span class="fraktion-dot" style="background: var(--cdu)"></span> CDU/CSU
+      </button>
+      <button class="fraktion-btn" data-fraktion="SPD" style="--color: var(--spd); --bg: #fde8e8;">
+        <span class="fraktion-dot" style="background: var(--spd)"></span> SPD
+      </button>
+      <button class="fraktion-btn" data-fraktion="Grüne" style="--color: var(--gruene); --bg: #e6f5ec;">
+        <span class="fraktion-dot" style="background: var(--gruene)"></span> Grüne
+      </button>
+      <button class="fraktion-btn" data-fraktion="FDP" style="--color: var(--fdp); --bg: #fef9e7;">
+        <span class="fraktion-dot" style="background: var(--fdp)"></span> FDP
+      </button>
+      <button class="fraktion-btn" data-fraktion="AfD" style="--color: var(--afd); --bg: #e3f0fa;">
+        <span class="fraktion-dot" style="background: var(--afd)"></span> AfD
+      </button>
+      <button class="fraktion-btn" data-fraktion="BSW" style="--color: var(--bsw); --bg: #f5e6ee;">
+        <span class="fraktion-dot" style="background: var(--bsw)"></span> BSW
+      </button>
+      <button class="fraktion-btn" data-fraktion="Linke" style="--color: var(--linke); --bg: #f9e6f0;">
+        <span class="fraktion-dot" style="background: var(--linke)"></span> Linke
+      </button>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px;">
+      <label class="relevanz-toggle" id="relevanzToggle">
+        <div class="toggle-switch" id="toggleSwitch"></div>
+        Nur CDU/CSU-relevant
+      </label>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="MdB oder Thema suchen…">
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th data-sort="relevanz" style="width:50px; text-align:center">Rel. <span class="sort-arrow">▼</span></th>
+          <th data-sort="name">Abgeordnete/r <span class="sort-arrow">▼</span></th>
+          <th data-sort="fraktion">Fraktion <span class="sort-arrow">▼</span></th>
+          <th data-sort="plattform" style="text-align:center">Plattform <span class="sort-arrow">▼</span></th>
+          <th data-sort="typ">Typ <span class="sort-arrow">▼</span></th>
+          <th data-sort="content">Inhalt <span class="sort-arrow">▼</span></th>
+          <th data-sort="likes" class="sorted" style="text-align:right">Likes <span class="sort-arrow">▼</span></th>
+          <th data-sort="kommentare" style="text-align:right">Kommentare <span class="sort-arrow">▼</span></th>
+          <th style="width:60px"></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- Rendered by JS -->
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <span id="tableInfo">1–25 von 1.247 Posts</span>
+      <div class="pagination">
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">…</button>
+        <button class="page-btn">50</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <!-- Chart 1: Posting-Volumen nach Fraktion × Plattform -->
+    <div class="chart-card">
+      <div class="chart-title">Posting-Volumen nach Fraktion & Plattform</div>
+      <div class="chart-subtitle">Anzahl Posts pro Fraktion, aufgeschlüsselt nach Plattform</div>
+      <div id="volumenChart"></div>
+      <div class="chart-legend" id="volumenLegend"></div>
+    </div>
+
+    <!-- Chart 2: Top 10 Themen des Tages -->
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Themen des Tages</div>
+      <div class="chart-subtitle">Meistgenannte Themen über alle Plattformen, eingefärbt nach Fraktion</div>
+      <div id="themenChart"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Mock Data ──
+const MOCK_DATA = [
+  { name:"Alice Weidel", fraktion:"AfD", handle:"@alice_weidel", plattform:"tiktok", typ:"Video", content:"Frontalangriff auf Kanzler Merz: 'Die CDU hat versagt bei der Migrationspolitik. Merz bricht jedes Versprechen, das er den Bürgern gegeben hat.'", likes:87400, kommentare:12300, views:1420000, relevanz:0.95, sentiment:"negativ", themen:["Migration","Regierungskritik"], erwaehnungen:["Friedrich Merz","CDU"], videoAesthetik:"professionell", setting:"Studio" },
+  { name:"Sahra Wagenknecht", fraktion:"BSW", handle:"@saaborotov", plattform:"instagram", typ:"Reel", content:"'Merz liefert die gleiche Politik wie die Ampel — nur mit anderem Etikett. Die Wirtschaftskrise wird schlimmer, nicht besser.'", likes:64200, kommentare:8900, views:890000, relevanz:0.92, sentiment:"negativ", themen:["Wirtschaft","Regierungskritik"], erwaehnungen:["Friedrich Merz","CDU"], videoAesthetik:"semi-professionell", setting:"Büro" },
+  { name:"Friedrich Merz", fraktion:"CDU/CSU", handle:"@friedrich.merz", plattform:"instagram", typ:"Reel", content:"Rede zur Wirtschaftslage: 'Deutschland braucht eine neue Gründerzeit. Wir senken die Unternehmenssteuer und entlasten den Mittelstand.'", likes:52300, kommentare:6700, views:780000, relevanz:0.88, sentiment:"positiv", themen:["Wirtschaft","Steuerpolitik"], erwaehnungen:[], videoAesthetik:"professionell", setting:"Plenarsaal" },
+  { name:"Ricarda Lang", fraktion:"Grüne", handle:"@ricardalang", plattform:"tiktok", typ:"Video", content:"Reaktion auf CDU-Sparhaushalt: 'Wer bei Bildung und Klimaschutz spart, spart an der Zukunft unserer Kinder.'", likes:43100, kommentare:7800, views:620000, relevanz:0.87, sentiment:"negativ", themen:["Haushalt","Klimaschutz","Bildung"], erwaehnungen:["CDU"], videoAesthetik:"selfie", setting:"Wahlkreis" },
+  { name:"Tino Chrupalla", fraktion:"AfD", handle:"@tino_chrupalla", plattform:"x", typ:"Post", content:"Merz knickt beim EU-Migrationspakt ein. Genau das haben wir vorhergesagt. Die CDU ist keine Alternative zur Ampel-Politik gewesen — und ist es auch jetzt nicht.", likes:38900, kommentare:5400, views:0, relevanz:0.91, sentiment:"negativ", themen:["Migration","EU-Politik"], erwaehnungen:["Friedrich Merz","CDU"], videoAesthetik:null, setting:null },
+  { name:"Lars Klingbeil", fraktion:"SPD", handle:"@larsklingbeil", plattform:"linkedin", typ:"Artikel", content:"Die Regierung Merz hat 100 Tage hinter sich — und die Bilanz ist ernüchternd. Statt Aufbruch erleben wir Stillstand bei den großen Zukunftsfragen.", likes:31200, kommentare:4100, views:0, relevanz:0.85, sentiment:"negativ", themen:["100-Tage-Bilanz","Regierungskritik"], erwaehnungen:["Friedrich Merz"], videoAesthetik:null, setting:null },
+  { name:"Christian Lindner", fraktion:"FDP", handle:"@c_lindner", plattform:"instagram", typ:"Post", content:"Gut, dass die Regierung endlich die Unternehmenssteuer anpackt. Aber: Das reicht nicht. Wir brauchen eine Komplettreform des Steuersystems.", likes:28700, kommentare:3200, views:0, relevanz:0.72, sentiment:"neutral", themen:["Steuerpolitik","Wirtschaft"], erwaehnungen:[], videoAesthetik:null, setting:null },
+  { name:"Janine Wissler", fraktion:"Linke", handle:"@janinewissler", plattform:"x", typ:"Thread", content:"Thread: Die CDU-geführte Regierung kürzt bei Sozialleistungen, während sie Milliarden in Rüstung steckt. Das ist Politik gegen die arbeitende Bevölkerung.", likes:24500, kommentare:5600, views:0, relevanz:0.83, sentiment:"negativ", themen:["Sozialpolitik","Verteidigung"], erwaehnungen:["CDU"], videoAesthetik:null, setting:null },
+  { name:"Markus Söder", fraktion:"CDU/CSU", handle:"@markus.soeder", plattform:"instagram", typ:"Sidecard", content:"Bayern investiert in die Zukunft: Neue KI-Strategie vorgestellt. 500 Millionen Euro für Forschung und Startups. Deutschland braucht mehr Bayern-Tempo.", likes:41200, kommentare:3800, views:0, relevanz:0.65, sentiment:"positiv", themen:["KI","Innovation","Bayern"], erwaehnungen:[], videoAesthetik:null, setting:null },
+  { name:"Saskia Esken", fraktion:"SPD", handle:"@saskiaesken", plattform:"tiktok", typ:"Video", content:"'Die CDU redet von Entlastung, aber die Mieten steigen weiter. Wo bleibt die Mietpreisbremse, Herr Merz?'", likes:19800, kommentare:4200, views:340000, relevanz:0.84, sentiment:"negativ", themen:["Wohnungspolitik"], erwaehnungen:["Friedrich Merz","CDU"], videoAesthetik:"selfie", setting:"Wahlkreis" },
+  { name:"Jens Spahn", fraktion:"CDU/CSU", handle:"@jensspahn", plattform:"x", typ:"Post", content:"Digitalisierung der Verwaltung kommt voran: 200 Behördenleistungen jetzt online verfügbar. Das ist erst der Anfang.", likes:18400, kommentare:2100, views:0, relevanz:0.55, sentiment:"positiv", themen:["Digitalisierung","Verwaltung"], erwaehnungen:[], videoAesthetik:null, setting:null },
+  { name:"Omid Nouripour", fraktion:"Grüne", handle:"@onouripour", plattform:"bluesky", typ:"Post", content:"Die Bundesregierung muss beim Klimaschutz endlich liefern statt nur zu versprechen. Das Klimageld ist überfällig.", likes:14200, kommentare:1800, views:0, relevanz:0.68, sentiment:"negativ", themen:["Klimaschutz","Klimageld"], erwaehnungen:[], videoAesthetik:null, setting:null },
+  { name:"Carsten Linnemann", fraktion:"CDU/CSU", handle:"@c_linnemann", plattform:"linkedin", typ:"Post", content:"Heute im Mittelstandsdialog: Unternehmerinnen und Unternehmer berichten von der Wirkung unserer Entlastungspakete. Der Weg stimmt.", likes:12600, kommentare:890, views:0, relevanz:0.52, sentiment:"positiv", themen:["Mittelstand","Wirtschaft"], erwaehnungen:[], videoAesthetik:null, setting:null },
+  { name:"Kevin Kühnert", fraktion:"SPD", handle:"@kevinkuhnert", plattform:"tiktok", typ:"Video", content:"'Fakt ist: Unter Merz sind die Energiepreise nicht gesunken. Die Versprechen aus dem Wahlkampf? Gebrochen.'", likes:35600, kommentare:6200, views:510000, relevanz:0.89, sentiment:"negativ", themen:["Energiepolitik","Regierungskritik"], erwaehnungen:["Friedrich Merz"], videoAesthetik:"dynamisch", setting:"Straße" },
+  { name:"Alexander Dobrindt", fraktion:"CDU/CSU", handle:"@a_dobrindt", plattform:"x", typ:"Post", content:"Klare Kante bei der inneren Sicherheit: Die Verschärfung des Waffenrechts zeigt Wirkung. Wir lassen nicht nach.", likes:9800, kommentare:1400, views:0, relevanz:0.48, sentiment:"positiv", themen:["Innere Sicherheit"], erwaehnungen:[], videoAesthetik:null, setting:null },
+  { name:"Beatrix von Storch", fraktion:"AfD", handle:"@beatrix_vstorch", plattform:"instagram", typ:"Post", content:"Die CDU hat den Familiennachzug nicht gestoppt, wie versprochen. Überraschung? Nein. Enttäuschung? Absolut.", likes:22100, kommentare:3900, views:0, relevanz:0.86, sentiment:"negativ", themen:["Migration","Familiennachzug"], erwaehnungen:["CDU"], videoAesthetik:null, setting:null },
+  { name:"Anton Hofreiter", fraktion:"Grüne", handle:"@hoaborotta", plattform:"bluesky", typ:"Post", content:"Autobahnausbau statt Schieneninvestition — die Verkehrspolitik der Regierung Merz ist aus der Zeit gefallen.", likes:8700, kommentare:1200, views:0, relevanz:0.71, sentiment:"negativ", themen:["Verkehrspolitik"], erwaehnungen:["Friedrich Merz"], videoAesthetik:null, setting:null },
+  { name:"Dorothee Bär", fraktion:"CDU/CSU", handle:"@dorobaer", plattform:"tiktok", typ:"Video", content:"Behind the Scenes im Bundestag: So sieht ein typischer Sitzungstag aus. Von der Fraktionssitzung bis zur namentlichen Abstimmung.", likes:27300, kommentare:2100, views:390000, relevanz:0.35, sentiment:"neutral", themen:["Bundestag","Behind the Scenes"], erwaehnungen:[], videoAesthetik:"authentisch", setting:"Bundestag" },
+  { name:"Amira Mohamed Ali", fraktion:"BSW", handle:"@amaborinali", plattform:"x", typ:"Post", content:"Die Regierung Merz ist eine Regierung der Konzerne und Lobbyisten. Das BSW steht für eine Politik, die den Menschen dient.", likes:16400, kommentare:3100, views:0, relevanz:0.78, sentiment:"negativ", themen:["Sozialpolitik","Regierungskritik"], erwaehnungen:["Friedrich Merz"], videoAesthetik:null, setting:null },
+  { name:"Wolfgang Kubicki", fraktion:"FDP", handle:"@wkubicki", plattform:"instagram", typ:"Post", content:"Der Bundeshaushalt 2027 muss die Schuldenbremse einhalten. Es gibt kein Recht auf schuldenfinanzierte Wohltaten.", likes:15200, kommentare:2800, views:0, relevanz:0.45, sentiment:"neutral", themen:["Haushalt","Schuldenbremse"], erwaehnungen:[], videoAesthetik:null, setting:null },
+];
+
+// Platform icons mapping
+const PLATFORM_ICONS = {
+  instagram: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/></svg>',
+  tiktok: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.11V9a6.27 6.27 0 00-.79-.05A6.34 6.34 0 003.15 15.3a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V9.05a8.24 8.24 0 004.79 1.53V7.13a4.85 4.85 0 01-1.03-.44z"/></svg>',
+  x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  bluesky: '🦋',
+  linkedin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg>'
+};
+
+const FRAKTION_STYLES = {
+  'CDU/CSU': { color:'#005973', bg:'#e3f2f6' },
+  'SPD': { color:'#c0392b', bg:'#fde8e8' },
+  'Grüne': { color:'#1a8a42', bg:'#e6f5ec' },
+  'FDP': { color:'#a38312', bg:'#fef9e7' },
+  'AfD': { color:'#0088cc', bg:'#e3f0fa' },
+  'BSW': { color:'#8b2252', bg:'#f5e6ee' },
+  'Linke': { color:'#be2d6a', bg:'#f9e6f0' },
+};
+
+// ── State ──
+let state = {
+  platform: 'all',
+  fraktion: 'all',
+  relevanzOnly: false,
+  sortField: 'likes',
+  sortDir: 'desc',
+  search: '',
+  expandedRow: null,
+};
+
+// ── Format Numbers ──
+function fmt(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1).replace('.0','') + 'M';
+  if (n >= 1000) return (n/1000).toFixed(1).replace('.0','') + 'k';
+  return n.toString();
+}
+
+// ── Render ──
+function render() {
+  let data = [...MOCK_DATA];
+
+  // Filter platform
+  if (state.platform !== 'all') data = data.filter(d => d.plattform === state.platform);
+
+  // Filter fraktion
+  if (state.fraktion !== 'all') data = data.filter(d => d.fraktion === state.fraktion);
+
+  // Filter relevanz
+  if (state.relevanzOnly) data = data.filter(d => d.relevanz >= 0.7 && d.erwaehnungen.some(e => ['CDU','CSU','Friedrich Merz','Jens Spahn','Carsten Linnemann','Markus Söder','Alexander Dobrindt'].includes(e)));
+
+  // Search
+  if (state.search) {
+    const q = state.search.toLowerCase();
+    data = data.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      d.content.toLowerCase().includes(q) ||
+      d.themen.some(t => t.toLowerCase().includes(q))
+    );
+  }
+
+  // Sort
+  data.sort((a, b) => {
+    let va = a[state.sortField], vb = b[state.sortField];
+    if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    if (state.sortDir === 'desc') return vb > va ? 1 : vb < va ? -1 : 0;
+    return va > vb ? 1 : va < vb ? -1 : 0;
+  });
+
+  // Render rows
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = data.map((d, i) => {
+    const fs = FRAKTION_STYLES[d.fraktion] || { color:'#666', bg:'#f0f0f0' };
+    const initials = d.name.split(' ').map(n => n[0]).join('');
+    const isRelevant = d.relevanz >= 0.7 && d.erwaehnungen.length > 0;
+    const isExpanded = state.expandedRow === i;
+
+    let row = `<tr class="${isRelevant ? 'relevant' : ''}" data-idx="${i}" style="cursor:pointer">
+      <td class="relevanz-cell">
+        <span class="relevanz-dot ${d.relevanz >= 0.8 ? 'relevanz-high' : d.relevanz >= 0.6 ? 'relevanz-medium' : 'relevanz-low'}"></span>
+      </td>
+      <td>
+        <div class="mdb-cell">
+          <div class="mdb-avatar">${initials}</div>
+          <div>
+            <div class="mdb-name">${d.name}</div>
+            <div class="mdb-handle">${d.handle}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <span class="fraktion-badge" style="color:${fs.color}; background:${fs.bg}">
+          <span class="fraktion-dot" style="background:${fs.color}"></span>
+          ${d.fraktion}
+        </span>
+      </td>
+      <td class="platform-icon-cell">${PLATFORM_ICONS[d.plattform] || d.plattform}</td>
+      <td><span class="post-type">${d.typ}</span></td>
+      <td><div class="post-preview">${d.content}</div></td>
+      <td class="metric" style="text-align:right">${fmt(d.likes)}</td>
+      <td class="metric" style="text-align:right">${fmt(d.kommentare)}</td>
+      <td class="link-cell"><a href="#" onclick="event.stopPropagation()">Öffnen →</a></td>
+    </tr>`;
+
+    if (isExpanded) {
+      const sentimentClass = d.sentiment === 'negativ' ? 'tag-sentiment-neg' : d.sentiment === 'positiv' ? 'tag-sentiment-pos' : 'tag-sentiment-neutral';
+      row += `<tr class="expanded-row"><td colspan="9">
+        <div class="expanded-content">
+          <div class="expanded-text">
+            <h4>Volltext / Transkript</h4>
+            <p>${d.content}</p>
+            <div class="tags-row">
+              ${d.themen.map(t => `<span class="tag tag-topic">${t}</span>`).join('')}
+              <span class="tag ${sentimentClass}">${d.sentiment}</span>
+              ${d.erwaehnungen.map(e => `<span class="tag tag-gold">→ ${e}</span>`).join('')}
+            </div>
+          </div>
+          <div class="expanded-analysis">
+            <div class="analysis-item">
+              <div class="analysis-label">CDU/CSU-Relevanz</div>
+              <div class="analysis-value">${Math.round(d.relevanz * 100)}%</div>
+              <div class="relevanz-bar-track"><div class="relevanz-bar-fill" style="width:${d.relevanz * 100}%"></div></div>
+            </div>
+            ${d.views ? `<div class="analysis-item">
+              <div class="analysis-label">Views</div>
+              <div class="analysis-value">${fmt(d.views)}</div>
+            </div>` : ''}
+            ${d.videoAesthetik ? `<div class="analysis-item">
+              <div class="analysis-label">Video-Ästhetik</div>
+              <div class="analysis-value">${d.videoAesthetik}</div>
+            </div>
+            <div class="analysis-item">
+              <div class="analysis-label">Setting</div>
+              <div class="analysis-value">${d.setting}</div>
+            </div>` : ''}
+            <div class="analysis-item">
+              <div class="analysis-label">Sentiment</div>
+              <div class="analysis-value" style="text-transform:capitalize">${d.sentiment}</div>
+            </div>
+          </div>
+        </div>
+      </td></tr>`;
+    }
+
+    return row;
+  }).join('');
+
+  // Update info
+  document.getElementById('tableInfo').textContent = `1–${data.length} von ${data.length} Posts`;
+
+  // Update sort headers
+  document.querySelectorAll('thead th[data-sort]').forEach(th => {
+    th.classList.toggle('sorted', th.dataset.sort === state.sortField);
+    const arrow = th.querySelector('.sort-arrow');
+    if (arrow && th.dataset.sort === state.sortField) {
+      arrow.textContent = state.sortDir === 'desc' ? '▼' : '▲';
+    }
+  });
+}
+
+// ── Events ──
+
+// Platform tabs
+document.getElementById('platformTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.platform-tab');
+  if (!tab) return;
+  document.querySelectorAll('.platform-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  state.platform = tab.dataset.platform;
+  state.expandedRow = null;
+  render();
+});
+
+// Fraktion filter
+document.querySelectorAll('.fraktion-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.fraktion-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.fraktion = btn.dataset.fraktion;
+    state.expandedRow = null;
+    render();
+  });
+});
+
+// Relevanz toggle
+document.getElementById('relevanzToggle').addEventListener('click', () => {
+  state.relevanzOnly = !state.relevanzOnly;
+  document.getElementById('toggleSwitch').classList.toggle('on', state.relevanzOnly);
+  state.expandedRow = null;
+  render();
+});
+
+// Sort
+document.querySelectorAll('thead th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const field = th.dataset.sort;
+    if (state.sortField === field) {
+      state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+    } else {
+      state.sortField = field;
+      state.sortDir = 'desc';
+    }
+    render();
+  });
+});
+
+// Row expand
+document.getElementById('tableBody').addEventListener('click', e => {
+  const row = e.target.closest('tr[data-idx]');
+  if (!row) return;
+  const idx = parseInt(row.dataset.idx);
+  state.expandedRow = state.expandedRow === idx ? null : idx;
+  render();
+});
+
+// Search
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value;
+  state.expandedRow = null;
+  render();
+});
+
+// ── Chart Data (simulated full-day volume, not just mock subset) ──
+const VOLUMEN_DATA = {
+  'CDU/CSU': { instagram: 82, tiktok: 34, x: 96, bluesky: 28, linkedin: 45 },
+  'SPD':     { instagram: 64, tiktok: 48, x: 78, bluesky: 22, linkedin: 32 },
+  'Grüne':   { instagram: 58, tiktok: 42, x: 65, bluesky: 38, linkedin: 18 },
+  'FDP':     { instagram: 35, tiktok: 18, x: 52, bluesky: 12, linkedin: 28 },
+  'AfD':     { instagram: 48, tiktok: 72, x: 55, bluesky: 8,  linkedin: 6  },
+  'BSW':     { instagram: 22, tiktok: 28, x: 24, bluesky: 10, linkedin: 5  },
+  'Linke':   { instagram: 18, tiktok: 14, x: 19, bluesky: 9,  linkedin: 4  },
+};
+
+const THEMEN_DATA = [
+  { thema: 'Migration', count: 187, fraktionen: {'AfD':68,'SPD':42,'CDU/CSU':35,'Grüne':22,'BSW':12,'Linke':5,'FDP':3} },
+  { thema: 'Wirtschaft', count: 156, fraktionen: {'CDU/CSU':52,'FDP':38,'SPD':28,'Grüne':18,'BSW':12,'AfD':5,'Linke':3} },
+  { thema: 'Regierungskritik', count: 134, fraktionen: {'SPD':35,'AfD':32,'BSW':28,'Grüne':22,'Linke':12,'FDP':5,'CDU/CSU':0} },
+  { thema: 'Klimaschutz', count: 98, fraktionen: {'Grüne':48,'SPD':22,'Linke':12,'CDU/CSU':8,'BSW':5,'FDP':3,'AfD':0} },
+  { thema: 'Haushalt', count: 87, fraktionen: {'FDP':28,'CDU/CSU':24,'SPD':15,'Grüne':10,'AfD':5,'Linke':3,'BSW':2} },
+  { thema: 'Sozialpolitik', count: 76, fraktionen: {'Linke':28,'BSW':22,'SPD':15,'Grüne':8,'AfD':3,'CDU/CSU':0,'FDP':0} },
+  { thema: 'Energiepolitik', count: 65, fraktionen: {'AfD':22,'SPD':18,'CDU/CSU':12,'FDP':8,'Grüne':5,'BSW':0,'Linke':0} },
+  { thema: 'Digitalisierung', count: 54, fraktionen: {'CDU/CSU':22,'FDP':15,'SPD':8,'Grüne':5,'AfD':2,'Linke':1,'BSW':1} },
+  { thema: 'Verteidigung', count: 48, fraktionen: {'CDU/CSU':18,'SPD':12,'AfD':8,'Grüne':5,'FDP':3,'Linke':2,'BSW':0} },
+  { thema: 'Wohnungspolitik', count: 42, fraktionen: {'SPD':18,'Linke':10,'Grüne':8,'BSW':4,'CDU/CSU':2,'FDP':0,'AfD':0} },
+];
+
+const PLATTFORM_LABELS = { instagram: '📷 IG', tiktok: '🎵 TT', x: '𝕏', bluesky: '🦋 BS', linkedin: '💼 LI' };
+const PLATTFORM_COLORS = { instagram: '#C13584', tiktok: '#25F4EE', x: '#536471', bluesky: '#0085ff', linkedin: '#0077B5' };
+
+function renderCharts() {
+  // ── Chart 1: Posting-Volumen Heatmap ──
+  const fraktionen = Object.keys(VOLUMEN_DATA);
+  const plattformen = ['instagram', 'tiktok', 'x', 'bluesky', 'linkedin'];
+
+  // Find max value for color scaling
+  let maxVal = 0;
+  fraktionen.forEach(f => plattformen.forEach(p => { if (VOLUMEN_DATA[f][p] > maxVal) maxVal = VOLUMEN_DATA[f][p]; }));
+
+  const cols = `80px repeat(5, 1fr) 50px`;
+
+  let html = '';
+  // Header row
+  html += `<div class="vol-header-row" style="display:grid; grid-template-columns:${cols}">`;
+  html += `<div class="vol-header-cell"></div>`;
+  plattformen.forEach(p => { html += `<div class="vol-header-cell">${PLATTFORM_LABELS[p]}</div>`; });
+  html += `<div class="vol-header-cell">Σ</div>`;
+  html += `</div>`;
+
+  // Data rows
+  fraktionen.forEach(f => {
+    const fs = FRAKTION_STYLES[f] || { color: '#666', bg: '#f0f0f0' };
+    const total = plattformen.reduce((s, p) => s + VOLUMEN_DATA[f][p], 0);
+    html += `<div class="vol-row" style="display:grid; grid-template-columns:${cols}">`;
+    html += `<div class="vol-fraktion-label" style="color:${fs.color}">${f}</div>`;
+    plattformen.forEach(p => {
+      const val = VOLUMEN_DATA[f][p];
+      const intensity = Math.max(0.08, val / maxVal);
+      const bgColor = fs.color;
+      html += `<div class="vol-cell" style="background:${bgColor}; opacity:${0.2 + intensity * 0.8}; color:${intensity > 0.45 ? '#fff' : bgColor}" title="${f} · ${PLATTFORM_LABELS[p]}: ${val} Posts">${val}</div>`;
+    });
+    html += `<div class="vol-total">${total}</div>`;
+    html += `</div>`;
+  });
+
+  // Bottom total row
+  html += `<div class="vol-row" style="display:grid; grid-template-columns:${cols}; margin-top:4px; border-top:2px solid var(--border); padding-top:6px;">`;
+  html += `<div class="vol-fraktion-label" style="font-weight:700; color:var(--text-muted); font-size:10px">GESAMT</div>`;
+  let grandTotal = 0;
+  plattformen.forEach(p => {
+    const colTotal = fraktionen.reduce((s, f) => s + VOLUMEN_DATA[f][p], 0);
+    grandTotal += colTotal;
+    html += `<div class="vol-total" style="font-size:11px; color:var(--text-muted)">${colTotal}</div>`;
+  });
+  html += `<div class="vol-total" style="color:var(--petrol-dark); font-size:13px">${grandTotal}</div>`;
+  html += `</div>`;
+
+  document.getElementById('volumenChart').innerHTML = html;
+
+  // Legend for platforms
+  let legendHtml = '';
+  plattformen.forEach(p => {
+    legendHtml += `<div class="legend-item"><div class="legend-dot" style="background:${PLATTFORM_COLORS[p]}"></div>${PLATTFORM_LABELS[p]}</div>`;
+  });
+  document.getElementById('volumenLegend').innerHTML = legendHtml;
+
+  // ── Chart 2: Top 10 Themen ──
+  const maxCount = THEMEN_DATA[0].count;
+  const fraktionOrder = ['CDU/CSU','SPD','Grüne','FDP','AfD','BSW','Linke'];
+
+  let themenHtml = '<div class="themen-list">';
+  THEMEN_DATA.forEach((t, i) => {
+    const barWidth = (t.count / maxCount) * 100;
+
+    // Build stacked bar segments
+    let segments = '';
+    let accWidth = 0;
+    fraktionOrder.forEach(f => {
+      const fCount = t.fraktionen[f] || 0;
+      if (fCount === 0) return;
+      const segWidth = (fCount / t.count) * 100;
+      const fs = FRAKTION_STYLES[f] || { color: '#666' };
+      segments += `<div class="thema-bar-segment" style="width:${segWidth}%; background:${fs.color}; opacity:0.85" title="${f}: ${fCount}"></div>`;
+      accWidth += segWidth;
+    });
+
+    themenHtml += `<div class="thema-row">
+      <div class="thema-label">${i + 1}. ${t.thema}</div>
+      <div class="thema-bar-track">
+        <div style="width:${barWidth}%; height:100%; display:flex; border-radius:4px; overflow:hidden">${segments}</div>
+      </div>
+      <div class="thema-count">${t.count}</div>
+    </div>`;
+  });
+  themenHtml += '</div>';
+
+  // Add legend
+  themenHtml += '<div class="chart-legend">';
+  fraktionOrder.forEach(f => {
+    const fs = FRAKTION_STYLES[f] || { color: '#666' };
+    themenHtml += `<div class="legend-item"><div class="legend-dot" style="background:${fs.color}"></div>${f}</div>`;
+  });
+  themenHtml += '</div>';
+
+  document.getElementById('themenChart').innerHTML = themenHtml;
+}
+
+// ── Init ──
+render();
+renderCharts();
+</script>
+</body>
+</html>
